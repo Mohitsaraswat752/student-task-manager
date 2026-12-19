@@ -155,11 +155,11 @@ function Analytics({ token, onBack, onLogout }) {
   const doughnutData =
     data.totalTasks > 0
       ? [
-          { name: 'Completed', value: data.completedTasks, color: '#10b981' },
-          { name: 'Pending', value: data.pendingTasks, color: '#f59e0b' },
+          { name: 'Completed', value: data.completedTasks, color: 'var(--chart-pie-completed)' },
+          { name: 'Pending', value: data.pendingTasks, color: 'var(--chart-pie-pending)' },
         ]
       : [
-          { name: 'No Tasks', value: 1, color: '#e2e8f0' },
+          { name: 'No Tasks', value: 1, color: 'var(--chart-pie-empty)' },
         ];
 
   // Data for Priority Distribution Bar Chart
@@ -284,38 +284,50 @@ function Analytics({ token, onBack, onLogout }) {
               data={productivityData}
               margin={{ top: 20, right: 10, left: -20, bottom: 5 }}
             >
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-subtle)" />
+              <CartesianGrid strokeDasharray="2 4" vertical={false} stroke="var(--chart-grid)" />
               <XAxis
                 dataKey="day"
-                tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
-                axisLine={{ stroke: 'var(--border-color)' }}
+                tick={{ fontSize: 12, fill: 'var(--chart-axis)' }}
+                axisLine={{ stroke: 'var(--border)' }}
                 tickLine={false}
               />
               <YAxis
                 allowDecimals={false}
-                tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
-                axisLine={{ stroke: 'var(--border-color)' }}
+                tick={{ fontSize: 12, fill: 'var(--chart-axis-muted)' }}
+                axisLine={{ stroke: 'var(--border)' }}
                 tickLine={false}
               />
-              <Tooltip content={<CustomBarTooltip />} />
+              <Tooltip content={<CustomBarTooltip />} cursor={{ fill: 'var(--chart-cursor)' }} />
               <Legend
+                itemSorter={null}
                 wrapperStyle={{ paddingTop: 14, fontSize: 13 }}
                 formatter={(value) => <span style={{ color: 'var(--text-secondary)' }}>{value}</span>}
               />
               <Bar
                 dataKey="created"
                 name="Tasks Created"
-                fill="#3b82f6"
+                fill="var(--chart-created)"
                 radius={[4, 4, 0, 0]}
                 maxBarSize={range === 30 ? 12 : 24}
               />
               <Bar
                 dataKey="completed"
                 name="Tasks Completed"
-                fill="#10b981"
+                fill="var(--chart-completed)"
                 radius={[4, 4, 0, 0]}
                 maxBarSize={range === 30 ? 12 : 24}
-              />
+              >
+                {productivityData.map((entry, index) => (
+                  <Cell
+                    key={`completed-${entry.date || index}`}
+                    fill={
+                      index === productivityData.length - 1
+                        ? 'var(--chart-completed-today)'
+                        : 'var(--chart-completed)'
+                    }
+                  />
+                ))}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -345,6 +357,8 @@ function Analytics({ token, onBack, onLogout }) {
                   innerRadius={55}
                   outerRadius={80}
                   paddingAngle={data.totalTasks > 0 ? 4 : 0}
+                  stroke="var(--surface)"
+                  strokeWidth={2}
                 >
                   {doughnutData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
@@ -390,25 +404,36 @@ function Analytics({ token, onBack, onLogout }) {
                 <BarChart
                   data={priorityChartData}
                   layout="vertical"
-                  margin={{ top: 15, right: 30, left: 20, bottom: 5 }}
+                  margin={{ top: 15, right: 24, left: 4, bottom: 5 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--border-subtle)" />
+                  <CartesianGrid strokeDasharray="2 4" horizontal={false} stroke="var(--chart-grid)" />
                   <XAxis
                     type="number"
                     allowDecimals={false}
-                    tick={{ fontSize: 11, fill: 'var(--text-muted)' }}
-                    axisLine={{ stroke: 'var(--border-color)' }}
+                    tick={{ fontSize: 11, fill: 'var(--chart-axis-muted)' }}
+                    axisLine={{ stroke: 'var(--border)' }}
                     tickLine={false}
                   />
                   <YAxis
                     type="category"
                     dataKey="priority"
-                    tick={{ fontSize: 12, fill: 'var(--text-primary)', fontWeight: 600 }}
-                    axisLine={{ stroke: 'var(--border-color)' }}
+                    tick={{ fontSize: 12, fill: 'var(--chart-axis)', fontWeight: 500, width: 130 }}
+                    axisLine={{ stroke: 'var(--border)' }}
                     tickLine={false}
-                    width={90}
+                    width={124}
                   />
                   <Tooltip
+                    cursor={{ fill: 'var(--chart-cursor)' }}
+                    contentStyle={{
+                      backgroundColor: 'var(--surface-raised)',
+                      border: '1px solid var(--border-gold)',
+                      borderRadius: '8px',
+                      color: 'var(--text)',
+                      fontSize: '12px',
+                      boxShadow: 'var(--card-shadow-hover)',
+                    }}
+                    labelStyle={{ color: 'var(--accent-label)', fontWeight: 600, marginBottom: '4px' }}
+                    itemStyle={{ color: 'var(--text)' }}
                     formatter={(value, name) => [value, name === 'completed' ? 'Completed' : 'Pending']}
                   />
                   <Legend
@@ -418,14 +443,14 @@ function Analytics({ token, onBack, onLogout }) {
                   <Bar
                     dataKey="completed"
                     name="Completed"
-                    fill="#10b981"
+                    fill="var(--chart-prio-completed)"
                     radius={[0, 4, 4, 0]}
                     barSize={16}
                   />
                   <Bar
                     dataKey="pending"
                     name="Pending"
-                    fill="#3b82f6"
+                    fill="var(--chart-prio-pending)"
                     radius={[0, 4, 4, 0]}
                     barSize={16}
                   />
